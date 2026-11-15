@@ -64,8 +64,8 @@ sudo pacman -S --needed iproute2 curl tcpdump ipcalc openbsd-netcat
 
 ## Definição de pronto
 
-- [ ] `notas.md` explica todos os objetivos com minhas palavras
-- [ ] Labs feitos, incluindo as tabelas de quebra-de-propósito
+- [x] `notas.md` explica todos os objetivos com minhas palavras
+- [x] Labs feitos, incluindo as tabelas de quebra-de-propósito
 - [ ] `prova.md` com nota 2 em todas as perguntas
 - [ ] Revisão D+1 feita
 

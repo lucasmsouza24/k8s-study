@@ -146,11 +146,27 @@ Um protocolo não substitui o outro, ambos são bons no que se propõem. Em apli
 
 ## Portas e sockets
 
+Porta, à grosso modo, é um número de 16 bits que especifíca ainda mais um determinado endereço. Por ter 16 bits, são numeradas de 1 a 65535. Se o IP é o endereço da interface, a porta é o endereço de qual servico específico da máquina em questão se pretende acessar. Uma analogia com prédios diria que IP é o endereço do prédio, enquanto porta é o número do apartamento dentro do prédio. Dessa forma IP:PORTA constroem um endereço mais completo e específico de onde se quer chegar.  
+O Socket, por sua vez, é uma estrutura de dado que associa um serviço/programa à uma porta do SO. É simplesmente isso... Uma forma da aplicação dizer ao SO que ela está "escutando" em uma porta específica, e que trafegos que pretendem chegar nessa porta devem ser atendidos e passados para o processo em questão ou que a aplicação/serviço quer se comunicar com alguma outra aplicação por meio de uma porta.
+
 ## 127.0.0.1 × 0.0.0.0
+
+127.0.0.1 -> loopback, é um endereço interno. Só responde requisições que também vem de dentro da interface. Tráfegos não saem da máquina.
+
+0.0.0.0 -> endereço que aponta para todas as interfaces de rede da máquina local. Aceita requisições de fora
 
 ## Connection refused × timeout × reset
 
+Connection refused é quando a conexão é recusada. Ao tentar estabelecer conexão com uma porta que não está atrelada à nenhum serviço por exemplo.  
+Timeout é um erro que acontece quando a requisição não recebe respostas. Por exemplo quando o endereço destino da requisição não existe ou está fora da rede/tabela de rotas conhecida.
+
+reset ou RST é uma flag TCP que sinaliza intenção de não seguir com a conexão. Geralmente é entregue junto com um ACK [R.]. É uma forma de matar a notificando isso para a outra ponta.
+
 ## SNAT × DNAT, e o que o `docker run -p` faz
+
+SNAT e DNAT já explicados acima.
+
+a flag -p do docker run faz um binding da porta interna do container para a porta do host. Isso faz com que todo o trafego seja direcionado entre as portas passadas. EXPOSE sozinho não "publica" porta
 
 ## O que me surpreendeu / o que eu achava que era diferente
 
