@@ -335,17 +335,18 @@ listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
 22:10:05.341710 IP 127.0.0.1.8001 > 127.0.0.1.42934: Flags [R.], seq 0, ack 2816935450, win 0, length 0
 ```
 
-1. Identifique na saída as flags `[S]`, `[S.]`, `[.]`, `[P.]` e `[F.]`. O que cada uma é?  
+1. Identifique na saída as flags `[S]`, `[S.]`, `[.]`, `[P.]` e `[F.]`. O que cada uma é?
+
 > Me parece que essas flags são equivalentes às mensagens do handshake:  
-[S] -> SYN  
-[S.] -> SYN-ACK  
-[ . ] -> ACK  
-[P.] -> PSH-ACK -> marca os segmentos que carregam dados (length > 0)  
-[F.] -> FIN-ACK
-2. O que aparece na conexão para a porta 8001? Por que é isso que gera o "Connection refused"?  
+> [S] -> SYN  
+> [S.] -> SYN-ACK  
+> [ . ] -> ACK  
+> [P.] -> PSH-ACK -> marca os segmentos que carregam dados (length > 0)  
+> [F.] -> FIN-ACK
+> 2. O que aparece na conexão para a porta 8001? Por que é isso que gera o "Connection refused"?  
 > Tentativa de abertura de conexão com SYN -> [S]  
-como a porta 8001 não estava escutando nada do lado do servidor, a conexão foi recusada com RST -> [R.]
-3. Qual foi a **porta de origem** do `curl`? De onde ela vem?  
+> como a porta 8001 não estava escutando nada do lado do servidor, a conexão foi recusada com RST -> [R.]
+> 3. Qual foi a **porta de origem** do `curl`? De onde ela vem?  
 > na primeira tentativa, a porta foi 44836 na segunda a porta foi 42934. São portas dentro de um range que o kernel utiliza para realizar conexões TCP
 
 ---
@@ -366,9 +367,59 @@ sudo nft list ruleset | grep -B2 -A2 8080
 
 Responda:
 
+```bash
+lucas@cachyos:~/dev/k8s-study/$ docker run -d --name web -p 8080:80 nginx:alpine
+...
+27fd4cafa6ceae3230acf4596e10679f8418f639770d758e2d2fd71e87fa0c05
+
+lucas@cachyos:~/dev/k8s-study/$ docker ps
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS          PORTS        NAMES
+27fd4cafa6ce   nginx:alpine   "/docker-entrypoint.…"   12 seconds ago   Up 11 seconds   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp   web
+
+lucas@cachyos:~/dev/k8s-study/$ sudo ss -tlnp | grep 8080
+[sudo] senha para lucas: 
+LISTEN 0      4096         0.0.0.0:8080       0.0.0.0:*    users:(("docker-proxy",pid=43731,fd=7))
+LISTEN 0      4096            [::]:8080          [::]:*    users:(("docker-proxy",pid=43739,fd=7))
+
+lucas@cachyos:~/dev/k8s-study/$ docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' web
+172.17.0.2
+
+lucas@cachyos:~/dev/k8s-study/$ curl -sI http://localhost:8080/ | head -1
+HTTP/1.1 200 OK
+
+lucas@cachyos:~/dev/k8s-study/$ curl -sI http://172.17.0.2/ | head -1
+HTTP/1.1 200 OK
+
+lucas@cachyos:~/dev/k8s-study/$ sudo iptables -t nat -L DOCKER -n
+[sudo] senha para lucas: 
+Chain DOCKER (2 references)
+target     prot opt source               destination         
+DNAT       tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:8080 to:172.17.0.2:80
+
+######## python server
+lucas@cachyos:~/dev/k8s-study/$ docker run -d --rm --name q0 -p 8003:8000 python:3.12-slim python -m http.server 8000
+...
+b2b770eb59f7bcb9adcd28dbac0b2e065854803ef2b7595438fd906a17d899c8
+
+lucas@cachyos:~/dev/k8s-study/$ curl -sI http://localhost:8003/
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.16
+Date: Wed, 11 Nov 2026 01:07:41 GMT
+Content-type: text/html; charset=utf-8
+Content-Length: 877
+```
+
 1. Qual a regra que o Docker criou? É SNAT ou DNAT? Do quê para o quê?
-2. Por que você consegue acessar o IP do container direto do host, mas um colega na mesma rede Wi-Fi não conseguiria?
-3. O `EXPOSE 80` da imagem do nginx teve algum papel aqui? Teste com uma imagem que **não** tem `EXPOSE`: `docker run -d --rm --name q0 -p 8003:8000 python:3.12-slim python -m http.server 8000` e depois `curl -sI http://localhost:8003/`.
+
+> Criou uma regra DNAT de 0.0.0.0:8080 (minha máquina host) -> 172.17.0.2:80 (dentro da rede do docker)
+>
+> 2. Por que você consegue acessar o IP do container direto do host, mas um colega na mesma rede Wi-Fi não conseguiria?
+>
+> Porque essa rede do Docker só existe dentro da minha máquina (host), ela é privada.
+>
+> 3. O `EXPOSE 80` da imagem do nginx teve algum papel aqui? Teste com uma imagem que **não** tem `EXPOSE`: `docker run -d --rm --name q0 -p 8003:8000 python:3.12-slim python -m http.server 8000` e depois `curl -sI http://localhost:8003/`.
+>
+> Parece que não houve impacto ao usar a imagem do python:3.12-slim, obtive uma resposta 200 ok assim como na imagem do nginx, talvez por já ter passado a flag -p com os parametros de porta?
 
 ### Quebre de propósito
 
@@ -387,11 +438,67 @@ curl -v http://localhost:8002/
 docker run -d --rm --name q3 -p 8080:80 nginx:alpine
 ```
 
-| O que quebrei | Previ | Sintoma observado | Como diagnostiquei (comando) | Causa |
-|---|---|---|---|---|
-| App em 127.0.0.1 no container | | | | |
-| Porta do container errada | | | | |
-| Porta do host ocupada | | | | |
+```bash
+# q1
+lucas@cachyos:~/dev/k8s-study$ docker run -d --rm --name q1 -p 8001:8000 python:3.12-slim python -m http.server 8000 --bind 127.0.0.1
+c54c12fd3e30862106e5bcf1be04dba0a5e4d44812dceceae9605e7c986b80fe
+
+# request
+lucas@cachyos:~/dev/k8s-study$ curl -4 -v http://localhost:8001
+* Host localhost:8001 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying 127.0.0.1:8001...
+* Established connection to localhost (127.0.0.1 port 8001) from 127.0.0.1 port 58388
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: localhost:8001
+> User-Agent: curl/8.23.0
+> Accept: */*
+> 
+* Request completely sent off
+* Recv failure: Conexão fechada pela outra ponta
+* closing connection #0
+curl: (56) Recv failure: Conexão fechada pela outra ponta
+
+# tcpdump 127.0.0.1 (host)
+lucas@cachyos:~/dev/k8s-study$ sudo tcpdump -i lo -n 'tcp port 8001'
+[sudo] senha para lucas: 
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+21:51:56.701232 IP 127.0.0.1.58388 > 127.0.0.1.8001: Flags [S],seq 865611603, win 65495, options [mss 65495,sackOK,TS val 2191953822 ecr 0,nop,wscale 10], length 0
+21:51:56.701243 IP 127.0.0.1.8001 > 127.0.0.1.58388: Flags [S.], seq 4169343898, ack 865611604, win 65483, options [mss 65495,sackOK,TS val 2324912267 ecr 2191953822,nop,wscale 10], length 0
+21:51:56.701252 IP 127.0.0.1.58388 > 127.0.0.1.8001: Flags [.],ack 1, win 64, options [nop,nop,TS val 2191953822 ecr 2324912267], length 0
+21:51:56.701293 IP 127.0.0.1.58388 > 127.0.0.1.8001: Flags [P.], seq 1:79, ack 1, win 64, options [nop,nop,TS val 2191953822 ecr 2324912267], length 78
+21:51:56.701297 IP 127.0.0.1.8001 > 127.0.0.1.58388: Flags [.],ack 79, win 64, options [nop,nop,TS val 2324912267 ecr 2191953822], length 0
+21:51:56.701449 IP 127.0.0.1.8001 > 127.0.0.1.58388: Flags [R.], seq 1, ack 79, win 64, options [nop,nop,TS val 2324912268 ecr 2191953822], length 0
+
+# tcpdump 127.0.0.1 (interface do docker)
+lucas@cachyos:~/dev/k8s-study$ sudo tcpdump -i docker0 -n 'tcp port 8000'
+[sudo] senha para lucas: 
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on docker0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+21:51:56.701357 IP 172.17.0.1.51784 > 172.17.0.2.8000: Flags [S], seq 3809659004, win 64240, options [mss 1460,sackOK,TS val 3649924168 ecr 0,nop,wscale 10], length 0
+21:51:56.701379 IP 172.17.0.2.8000 > 172.17.0.1.51784: Flags [R.], seq 0, ack 3809659005, win 0, length 0
+
+# Causa:
+#Conforme o tcpdump das duas interfaces interceptou, duas conexões acontecem.
+
+#Conn 1:
+#127.0.0.1:58388 (lo host) -> 127.0.0.1:8001 (lo host)
+#> Abre uma conexão
+#> Proxy leva a request para a interface do Docker0
+
+#Conn 2:
+#172.17.0.1:51784 (Gateway do Docker) -> 172.17.0.2.8000 (Endereço do container)
+#> Conexão recusada, pois gateway do docker é de fora do container, um #serviço que nasce escutando o localhost não é alcançado de fora do #container.
+```
+
+| O que quebrei                 | Previ                                                                                                                               | Sintoma observado                                                                                                                                          | Como diagnostiquei (comando)                                       | Causa                                                                                                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App em 127.0.0.1 no container | O 127.0.0.1 é o Loopback do próprio container. Ao tentar acessar de fora (host) simplesmente o endereço não será encontrado         | Conexão chega a abrir, mas é interrompida                                                                                                                  | `bash sudo tcpdump -i docker0 -n 'tcp port 8000'`                  | Causa descrita no output                                                                                                                                          |
+| Porta do container errada     | A conexão será barrada pelo container, que não terá nenhum serviço escutando na porta bindada (8080)                                | Conexão recusada pela interface docker0 (RST) ./q2.sh                                                                                                      | utilizei tchdump nass duas interfaces, como demonstrado em ./q2.sh | o -p 8002:8080 manda o tráfego para a port 8080 do container, porém o nginx escuta na porta 80. as tentativas de conexão na porta 8080 são rejeitadas com RST ACK |
+| Porta do host ocupada         | Ao tentar subir um container com binding em uma porta ocupada, acredito que nem sequer o container é criado. ContainerCreatingError | Inicialmente o container subiu, pois não tinha nenhum serviço no 8080 host. ao tentar subir um segundo container nessa mesma porta, obtive erro na criação | comandos na ./q3.sh                                                | conforme demonstrado no log, erro durante o brind -> 0.0.0.0:8080: port is already allocated                                                                      |
 
 A quebra 1 é uma das causas clássicas de "funciona no meu Docker, não funciona no cluster" (cenário C-03 da avaliação).
 
