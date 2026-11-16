@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | pendente |
+| **Status** | concluído (falta revisão D+1) |
 | **Início** | |
 | **Conclusão** | |
 | **Tempo total** | (estimativa: 5–6 h) |
@@ -17,12 +17,12 @@ Quase todo problema de "não conecta" passa por aqui: uma porta que não está e
 Ao final, sem consulta, eu consigo:
 
 - [x] Explicar o que é um endereço IP, uma sub-rede e a notação CIDR, e calcular quantos endereços cabem num `/24` ou num `/16`
-- [ ] Diferenciar IP privado de público e explicar por que meu notebook (e um pod) usa IP privado
-- [ ] Explicar a diferença entre TCP e UDP e descrever o *three-way handshake*
-- [ ] Explicar o que é uma porta e um socket, e ver o que está escutando na máquina (`ss`)
-- [ ] Explicar a diferença entre escutar em `127.0.0.1` e em `0.0.0.0`
-- [ ] Diferenciar *connection refused*, *timeout* e *connection reset*, e saber o que cada um indica sobre onde está o problema
-- [ ] Explicar NAT, SNAT e DNAT, e mostrar a regra de NAT que o `docker run -p` cria
+- [x] Diferenciar IP privado de público e explicar por que meu notebook (e um pod) usa IP privado
+- [x] Explicar a diferença entre TCP e UDP e descrever o *three-way handshake*
+- [x] Explicar o que é uma porta e um socket, e ver o que está escutando na máquina (`ss`)
+- [x] Explicar a diferença entre escutar em `127.0.0.1` e em `0.0.0.0`
+- [x] Diferenciar *connection refused*, *timeout* e *connection reset*, e saber o que cada um indica sobre onde está o problema
+- [x] Explicar NAT, SNAT e DNAT, e mostrar a regra de NAT que o `docker run -p` cria
 
 ## Pré-teste
 

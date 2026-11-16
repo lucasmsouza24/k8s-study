@@ -4,8 +4,8 @@ Não foi avaliada diretamente, mas apareceu como causa raiz em quase todas as la
 
 | # | Módulo | Fase | Status |
 |---|---|---|---|
-| 01 | [IP, TCP/UDP, portas e NAT](01-ip-tcp-portas-nat/) | 1 | pendente |
-| 02 | DNS: resolução, registros (A, CNAME, TXT), TTL, `resolv.conf` | 1 | pendente |
+| 01 | [IP, TCP/UDP, portas e NAT](01-ip-tcp-portas-nat/) | 1 | concluído (falta D+1) |
+| 02 | [DNS: resolução, registros (A, CNAME, TXT), TTL, `resolv.conf`](02-dns/) | 1 | pendente |
 | 03 | HTTP e TLS: status codes (502 × 503 × 504), handshake TLS, certificados, CA, cadeia, SNI | 1 | pendente |
 | 04 | Load balancers e proxies: L4 × L7, reverse proxy, health checks | 1 | pendente |
 
