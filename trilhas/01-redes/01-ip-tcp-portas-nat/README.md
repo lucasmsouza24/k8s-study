@@ -66,7 +66,7 @@ sudo pacman -S --needed iproute2 curl tcpdump ipcalc openbsd-netcat
 
 - [x] `notas.md` explica todos os objetivos com minhas palavras
 - [x] Labs feitos, incluindo as tabelas de quebra-de-propósito
-- [ ] `prova.md` com nota 2 em todas as perguntas
+- [x] `prova.md` com nota 2 em todas as perguntas
 - [ ] Revisão D+1 feita
 
 ## Dúvidas para depois
