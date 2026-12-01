@@ -1,9 +1,9 @@
-# Checkpoint 02 — resolv.conf, dig e falhas
+# Checkpoint 03 — resolv.conf, dig e falhas
 
 Depois dos labs 1–3 e da leitura de `resolv.conf` / `dig` (itens 4–5 do roteiro).
 
 - Sem consulta, exceto Q6 (pode colar saída de `dig` que você já tiver nos labs).
-- Critério 0/1/2. Ao terminar, peça: "corrija o checkpoint `trilhas/01-redes/02-dns/checkpoints/02-resolv-dig.md`".
+- Critério 0/1/2. Ao terminar, peça: "corrija o checkpoint `trilhas/01-redes/02-dns/checkpoints/03-resolv-dig.md`".
 
 | Data | Pontos | Itens para reler |
 |---|---|---|
