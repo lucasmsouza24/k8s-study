@@ -47,7 +47,7 @@ O que é TTL num registro DNS? Se o TTL de um A é 3600 e você muda o IP agora,
 
 ### Q5 · No trabalho (sem cluster)
 
-Para o site `app.empresa.com` responder na internet apontando para um Load Balancer com IP `20.1.2.3`, que registro você pede/cria? E se quiser que `www.app.empresa.com` seja só um apelido de `app.empresa.com`?
+Para o site `app.empresa.com` responder na internet apontando para um Load Balancer com IP `20.1.2.3`, que registro você pede/cria? E se quiser que `www.app.empresa.coplique estas três diretivas:m` seja só um apelido de `app.empresa.com`?
 
 > [app.empresa.com](http://app.empresa.com) -> A -> 20.1.2.3  
 > [www.app.empresa.com](http://www.app.empresa.com) -> CNAME -> `app.empresa.com`
